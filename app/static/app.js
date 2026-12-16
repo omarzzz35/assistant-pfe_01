@@ -298,6 +298,17 @@ function footer(bot, full, ev) {
   }
   bot.append(foot);
 }
+/* suite proposée : un clic, sans avoir à formuler la question */
+const SUITES = {
+  fr: [["resume", "Résumer ce rapport", t => `Résume le rapport « ${t} »`], ["proches", "Rapports proches", t => `Quels sont les documents proches du rapport « ${t} » ?`], ["fiche", "Qui a encadré ce projet ?", t => `Qui a encadré le rapport « ${t} » ?`]],
+  en: [["resume", "Summarize this report", () => "Summarize this report"], ["proches", "Similar reports", () => "Which documents are similar to this report?"], ["fiche", "Who supervised it?", () => "Who supervised this report?"]],
+  ar: [["resume", "لخّص هذا التقرير", () => "لخّص هذا التقرير"], ["proches", "تقارير مشابهة", () => "ما هي التقارير المشابهة لهذا التقرير؟"], ["fiche", "من أشرف على هذا المشروع؟", () => "من أشرف على هذا المشروع؟"]],
+};
+function suite(bot, sources, ev) {
+  if (ev.refus || new Set(sources.map(s => s.doc_id)).size !== 1) return;
+  const { doc_id, titre } = sources[0];
+  bot.append(el("div", { className: "suite" }, ...(SUITES[ev.langue] || SUITES.fr).filter(([r]) => r !== ev.route).map(([, label, q]) => el("button", { type: "button", dir: "auto", textContent: label, onclick: () => ask(q(titre), doc_id) }))));
+}
 const filters = () => Object.fromEntries([...new FormData($("#filters"))].filter(([, v]) => v));
 async function ask(question, docId) {
   question = question.trim();
@@ -321,7 +332,7 @@ async function ask(question, docId) {
     else if (ev.type === "done") {
       ended = true; wait.remove();
       if (full) {
-        footer(bot, full, ev);
+        footer(bot, full, ev); suite(bot, sources, ev);
         memoire = ev.memoire;
         remember({ question, texte: full, sources, schema, duree: ev.duree, langue: ev.langue });
       }

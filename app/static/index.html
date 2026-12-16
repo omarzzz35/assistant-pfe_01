@@ -65,6 +65,7 @@
         <button type="button" role="tab" id="t-carte" data-volet="carte" aria-controls="v-carte" aria-selected="true">Carte des connaissances</button>
         <button type="button" role="tab" id="t-idee" data-volet="idee" aria-controls="v-idee" aria-selected="false">Originalité d'un sujet</button>
         <button type="button" role="tab" id="t-frise" data-volet="frise" aria-controls="v-frise" aria-selected="false">Frise des tendances</button>
+        <button type="button" role="tab" id="t-orga" data-volet="orga" aria-controls="v-orga" aria-selected="false">Organismes d'accueil</button>
         <button type="button" role="tab" id="t-jury" data-volet="jury" aria-controls="v-jury" aria-selected="false">Mode jury</button>
         <button type="button" role="tab" id="t-podcast" data-volet="podcast" aria-controls="v-podcast" aria-selected="false">Podcast</button>
       </div>
@@ -87,6 +88,10 @@
         <p class="note">Part des rapports de chaque promotion qui abordent le thème. Un rapport peut en aborder plusieurs. Les promotions de moins de 20 rapports ne sont pas montrées.</p>
         <div class="regie"><button type="button" id="frise-jouer" class="primary">Lancer l'animation</button><label for="frise-annee" class="sr">Promotion</label><input type="range" id="frise-annee" min="0" max="1" step="1" value="0"><strong id="frise-titre"></strong><span class="note" id="frise-note"></span></div>
         <div class="deux"><div id="frise-barres"></div><div id="frise-detail" aria-live="polite"></div></div>
+      </div>
+      <div class="volet" id="v-orga" role="tabpanel" aria-labelledby="t-orga" hidden>
+        <p class="note" id="orga-note">Lecture des premières pages des rapports…</p>
+        <div class="deux"><div id="orga-barres"></div><div id="orga-detail" aria-live="polite"></div></div>
       </div>
       <div class="volet etroit" id="v-podcast" role="tabpanel" aria-labelledby="t-podcast" hidden>
         <label for="podcast-cherche">Choisissez un rapport : Paul pose les questions, Julie répond, et chaque réponse renvoie à sa page. Les voix sont celles de votre ordinateur, sans connexion.</label>

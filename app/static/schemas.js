@@ -239,6 +239,28 @@ function jouer() {
 }
 function pause() { clearInterval(lecture); lecture = 0; $("#frise-jouer").textContent = "Lancer l'animation"; }
 
+/* --- Explorer : organismes d'accueil --- */
+let orga = null;
+async function ouvrirOrga() {
+  if (orga) return;
+  try { orga = await api("/api/organismes"); } catch (e) { $("#orga-note").textContent = e.message; return; }
+  $("#orga-note").textContent = `${nombre(orga.projets)} rapports sur ${nombre(orga.total)} nomment l'organisme qui les a accueillis dans leurs premières pages, en plus de l'Académie militaire. Le repérage est automatique : vérifiez dans le rapport.`;
+  if (!orga.organismes.length) return;
+  const max = orga.organismes[0].projets.length;
+  for (const o of orga.organismes) {
+    const bar = el("i"); bar.style.width = `${78 * o.projets.length / max}%`;
+    o.ligne = el("button", { type: "button", className: "course", title: o.nom, onclick: () => choisirOrga(o) }, el("span", { textContent: o.sigle }), el("div", {}, bar, el("b", { textContent: nombre(o.projets.length) })));
+    o.ligne.setAttribute("aria-label", `${o.nom} : ${o.projets.length} projets`);
+  }
+  $("#orga-barres").replaceChildren(...orga.organismes.map(o => o.ligne));
+  choisirOrga(orga.organismes[0]);
+}
+function choisirOrga(o) {
+  orga.organismes.forEach(x => x.ligne.setAttribute("aria-pressed", x === o));
+  $("#orga-detail").replaceChildren(el("h3", { textContent: o.nom }), el("p", { className: "note", textContent: o.ville }),
+    el("ul", {}, ...o.projets.map(p => el("li", {}, el("button", { type: "button", className: "link", dir: "auto", textContent: p.titre, title: "Demander un résumé", onclick: () => { show("chat"); ask(`Résume le rapport « ${p.titre} »`, p.id); } }), el("small", { textContent: [p.type, p.annee, p.auteurs.join(", ")].filter(Boolean).join(" · ") })))));
+}
+
 /* --- Explorer : onglets, recherche, originalité, jury --- */
 function volet(name) {
   document.querySelectorAll("#explorer [role=tab]").forEach(b => { const on = b.dataset.volet === name; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
@@ -246,6 +268,7 @@ function volet(name) {
   if (name !== "frise" && lecture) pause();
   if (name === "carte" && !reseau) ouvrir();
   if (name === "frise") ouvrirFrise();
+  if (name === "orga") ouvrirOrga();
 }
 function suggerer(input, list, genre, choose) {
   let timer, last = 0;
