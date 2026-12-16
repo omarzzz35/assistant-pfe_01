@@ -33,4 +33,6 @@ jobs:
         run: python scripts/essai_conteneur.py interroger
       - name: Journaux
         if: always()
-        run: docker compose ps -a; docker compose logs --tail 80 chatbot
+        run: |
+          docker compose ps -a; docker compose logs --tail 80 chatbot ollama
+          echo "::notice title=Journal::$(docker compose logs --no-log-prefix --tail 25 chatbot | cut -c1-220 | tr '\n' '~')"

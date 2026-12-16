@@ -48,6 +48,7 @@ def interroger(base: str) -> None:
     for question, attendu in (("Quel capteur d'humidité est utilisé dans la serre connectée Zephyrine ?", "SEN0193"), ("Quelle est la capitale du Japon ?", None)):
         texte, sources, bilan = poser(base, question)
         print(f"\n{question}\n  {texte}\n  sources : {len(sources)}, refus : {bilan.get('refus')}, {bilan.get('duree')} s")
+        print(f"::notice title=Essai du conteneur::{question} -> {' '.join(texte.split())[:400]} | sources {len(sources)}, {bilan}")      # visible sur la page du test GitHub
         if attendu:
             assert attendu in texte and sources, "réponse ou source manquante"
         else:
