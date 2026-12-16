@@ -60,7 +60,11 @@ Si PowerShell bloque le script : `powershell -ExecutionPolicy Bypass -File scrip
 CORPUS=/chemin/des/pdf docker compose up
 ```
 
-L'interface est disponible dès la lecture des premiers rapports, pendant que l'indexation continue.
+L'interface est disponible dès la lecture des premiers rapports, pendant que l'indexation continue. Les modèles, dont celui de relecture, sont téléchargés au premier lancement.
+
+Sans carte graphique, une réponse prend environ 30 secondes. Ajoutez alors `TIME_BUDGET=60` devant la commande, pour laisser au modèle le temps de finir. Avec une carte NVIDIA, activez la ligne prévue dans `docker-compose.yml`.
+
+À chaque envoi sur GitHub, un test construit le conteneur, indexe un rapport inventé et pose deux questions.
 
 ## Conversation
 

@@ -942,6 +942,7 @@ class Assistant(Extras, Schemas):
                     if cut or said and time.time() - out["t0"] > C.TIME_BUDGET:
                         break                              # NF2 : on s'arrête sur une phrase complète et vérifiée
                     if not said and is_echo(raw, question):
+                        log.info("phrase écartée : elle répète la question")
                         break                              # la question est répétée : réponse absente des extraits
                     s = v.check(raw)
                     if s:

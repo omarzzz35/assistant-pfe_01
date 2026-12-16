@@ -18,15 +18,16 @@ services:
 
   reranker:
     image: ghcr.io/ggml-org/llama.cpp:server
-    command: ["-m", "/models/bge-reranker-v2-m3-Q8_0.gguf", "--rerank", "--host", "0.0.0.0", "--port", "8012", "-c", "8192", "-b", "2048", "-ub", "2048", "-np", "8"]
-    volumes: ["./models:/models:ro"]
+    environment: { LLAMA_CACHE: "/cache" }
+    command: ["--hf-repo", "gpustack/bge-reranker-v2-m3-GGUF", "--hf-file", "bge-reranker-v2-m3-Q8_0.gguf", "--rerank", "--host", "0.0.0.0", "--port", "8012", "-c", "8192", "-b", "2048", "-ub", "2048", "-np", "8"]
+    volumes: ["reranker:/cache"]
     restart: on-failure:3
 
   chatbot:
     build: .
     ports: ["127.0.0.1:8000:8000"]
-    environment: { OLLAMA_URL: "http://ollama:11434", RERANK_URL: "http://reranker:8012" }
+    environment: { OLLAMA_URL: "http://ollama:11434", RERANK_URL: "http://reranker:8012", TIME_BUDGET: "${TIME_BUDGET:-7.5}" }      # sans carte graphique : TIME_BUDGET=60
     volumes: ["${CORPUS:-./data/corpus}:/corpus:ro", "index:/srv/data"]
     depends_on: { modeles: { condition: service_completed_successfully } }
 
-volumes: { ollama: {}, index: {} }
+volumes: { ollama: {}, index: {}, reranker: {} }

@@ -37,7 +37,7 @@ def interroger(base: str) -> None:
     while time.time() < fin:
         try:
             sante = json.load(urllib.request.urlopen(f"{base}/api/sante", timeout=10))
-            if sante["documents"] and sante["llm"] and sante["embeddings"]:
+            if sante["documents"] and sante["llm"] and sante["embeddings"] and sante["reranker"]:
                 break
         except OSError:
             pass

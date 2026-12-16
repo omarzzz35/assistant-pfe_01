@@ -28,11 +28,11 @@ jobs:
           pip install -q pymupdf
           python scripts/essai_conteneur.py creer corpus
       - name: Construire et démarrer
-        run: CORPUS=$PWD/corpus docker compose up -d --build ollama modeles chatbot
+        run: CORPUS=$PWD/corpus TIME_BUDGET=60 docker compose up -d --build
       - name: Interroger le chatbot
         run: python scripts/essai_conteneur.py interroger
       - name: Journaux
         if: always()
         run: |
-          docker compose ps -a; docker compose logs --tail 80 chatbot ollama
+          docker compose ps -a; docker compose logs --tail 80 chatbot ollama reranker
           echo "::notice title=Journal::$(docker compose logs --no-log-prefix --tail 25 chatbot | cut -c1-220 | tr '\n' '~')"
