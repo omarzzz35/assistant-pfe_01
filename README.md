@@ -90,7 +90,6 @@ Sans carte graphique, une réponse prend environ 30 secondes. Ajoutez alors `TIM
 | **Graphiques** | « graphique des thèmes », « évolution des drones par année » | décompte sur toutes les fiches |
 | **Carte des connaissances** | page Explorer | domaines, encadrants, étudiants et rapports reliés ; un clic ouvre les voisins |
 | **Frise des tendances** | page Explorer | part de chaque thème, promotion par promotion, animée |
-| **Organismes d'accueil** | page Explorer | organismes nommés dans les premières pages, avec leurs projets ; un clic demande le résumé |
 | **Feuille de route d'un rapport** | « roadmap du projet SD-WAN », ou le bouton du rapport | étapes lues dans les titres de section ; si le rapport en a trop peu, le modèle local nomme les étapes de passages répartis dans le rapport |
 | **Mode jury** | « questions de jury sur ce rapport », ou Explorer, « Mode jury » | cinq questions écrites par le modèle local, chacune à partir d'un passage cité |
 | **Podcast d'un rapport** | « podcast du rapport … », ou Explorer, « Podcast » | dialogue écrit par le modèle local et lu par deux voix installées sur l'appareil ; une réponse que le contrôle ne retrouve pas dans son passage est supprimée |
@@ -149,7 +148,6 @@ Question -> intention (règles) -> liste, fiche, documents proches : réponse ca
 | `app/search.py` | recherche hybride, filtres, documents proches |
 | `app/intents.py`, `answer.py`, `verify.py` | intention, réponse, contrôle de fidélité |
 | `app/plus.py`, `preuve.py` | idée de sujet, comparaison, tendances ; passage surligné |
-| `app/organismes.py` | organismes d'accueil, repérés hors ligne dans les premières pages |
 | `app/schemas.py`, `app/static/schemas.js` | feuille de route, cartes, graphiques, réseau, frise, mode jury, podcast |
 | `app/comprendre.py`, `derja.py`, `sujets.py` | compréhension des tournures inconnues, derja, thèmes |
 | `app/voix.py` | transcription vocale locale |

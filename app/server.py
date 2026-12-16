@@ -25,7 +25,6 @@ from . import preuve
 from .answer import SYSTEM, Assistant
 from .ingest import correct, ingest_file, lock, long_path, sha256
 from .metadata import SPECIALITES
-from .organismes import liste
 from .store import Store
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -262,11 +261,6 @@ class Cherche(BaseModel):
 @app.post("/api/reseau/chercher")
 def reseau_chercher(c: Cherche):
     return state["bot"].chercher(c.texte, c.genre)
-
-
-@app.get("/api/organismes")
-def organismes():
-    return liste(state["bot"].store)
 
 
 @app.get("/api/frise")

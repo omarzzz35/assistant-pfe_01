@@ -457,10 +457,3 @@ def test_podcast_lines_are_checked():
     one, half = X.Schemas._recolle("", "1 | Paul | Et ça marche vraiment ?  ")
     two, _ = X.Schemas._recolle(half, "Julie | Le prototype atteint une précision de 94 % avec son capteur ultrasonique.")
     assert X.Schemas._replique(one, v, picks) is None and X.Schemas._replique(two, v, picks)[0]["texte"] == "Et ça marche vraiment ?"
-
-
-def test_host_organisations():
-    from app.organismes import accueils
-    assert accueils("Système de tri", "Ce stage a été effectué au sein du CETEC, centre technique.") == ["cetec"]
-    assert accueils("Béton", "[3] Rapport CETEC, vol. 2, pp. 4.") == []                      # simple référence
-    assert accueils("Droit du numérique", "Présentation de l'ANCS et de ses missions.") == []      # sujet d'étude, pas un lieu d'accueil
