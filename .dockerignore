@@ -1,0 +1,8 @@
+.git
+.venv
+.cache
+.env
+data
+models
+logs
+eval

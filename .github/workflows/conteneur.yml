@@ -1,0 +1,36 @@
+# Vérifie le conteneur à chaque envoi : construction, démarrage, indexation d'un rapport inventé, réponse citée, refus hors corpus.
+# Aucun document du corpus n'est utilisé ici (R2, NF3).
+name: conteneur
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest -q tests
+
+  conteneur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libérer de la place pour les modèles
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Rapport inventé pour l'essai
+        run: |
+          pip install -q pymupdf
+          python scripts/essai_conteneur.py creer corpus
+      - name: Construire et démarrer
+        run: CORPUS=$PWD/corpus docker compose up -d --build ollama modeles chatbot
+      - name: Interroger le chatbot
+        run: python scripts/essai_conteneur.py interroger
+      - name: Journaux
+        if: always()
+        run: docker compose ps -a; docker compose logs --tail 80 chatbot

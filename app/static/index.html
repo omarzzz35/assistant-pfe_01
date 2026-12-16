@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assistant PFE/PFA</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#q">Aller à la question</a>
+<header>
+  <button id="menu" class="ghost" aria-expanded="false" aria-controls="side">Menu</button>
+  <div class="brand"><img src="img/embleme.png" alt="Emblème de l'armée de terre" width="36" height="52"><div><strong>Assistant PFE/PFA</strong><span>Académie Militaire de Fondouk Jédid</span></div></div>
+  <nav aria-label="Sections">
+    <button data-view="chat" data-icon="chat" aria-current="page">Discuter</button>
+    <button data-view="explorer" data-icon="explorer">Explorer</button>
+    <button data-view="catalogue" data-icon="catalogue">Catalogue</button>
+    <button data-view="stats" data-icon="stats">Statistiques</button>
+  </nav>
+</header>
+<p id="alert" role="status" hidden></p>
+<div id="layout">
+  <aside id="side" aria-label="Historique et filtres">
+    <button id="new" class="primary">Nouvelle conversation</button>
+    <section id="history" hidden aria-labelledby="h-history">
+      <div><h2 id="h-history">Historique</h2><button type="button" id="wipe">Effacer l'historique</button></div>
+      <ul id="convs"></ul>
+      <p class="note">Enregistré dans ce navigateur seulement, pas sur le serveur.</p>
+    </section>
+    <form id="filters">
+      <h2 class="wide">Filtrer le corpus</h2>
+      <label class="wide">Spécialité <select name="specialite" id="f-specialite"><option value="">Toutes</option></select></label>
+      <label>Année <select name="annee" id="f-annee"><option value="">Toutes</option></select></label>
+      <label>Type <select name="type" id="f-type"><option value="">Tous</option></select></label>
+      <label class="wide">Langue du document <select name="langue" id="f-langue"><option value="">Toutes</option></select></label>
+      <button type="reset" class="ghost wide">Retirer les filtres</button>
+    </form>
+    <p class="note" id="corpus"></p>
+    <p class="note">Tout fonctionne sur ce serveur : aucun document ni question ne sort du réseau local.</p>
+  </aside>
+  <main>
+    <section id="chat" class="view">
+      <div id="log" aria-live="polite" aria-busy="false">
+        <div id="welcome">
+          <img src="img/fanion.png" alt="Fanion de l'Académie Militaire" id="flag">
+          <h1>Interrogez toute la mémoire de l'Académie</h1>
+          <p>Chaque réponse cite son rapport et sa page, ou dit que l'information manque.</p>
+          <div id="counts"></div>
+          <div id="examples"></div>
+        </div>
+      </div>
+      <form id="ask">
+        <div id="context" hidden><span></span><button type="button" aria-label="Ne plus cibler ce document">Retirer</button></div>
+        <div id="wave" aria-hidden="true" hidden></div>
+        <label for="q" class="sr">Votre question</label>
+        <textarea id="q" rows="1" maxlength="1000" placeholder="Posez votre question" dir="auto" autofocus></textarea>
+        <button id="mic" type="button" hidden aria-pressed="false" aria-label="Poser la question à la voix" title="Poser la question à la voix"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4Zm-7-4h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11Z"/></svg></button>
+        <button id="send" class="primary" type="submit" data-icon="send">Envoyer</button>
+      </form>
+    </section>
+    <section id="explorer" class="view" hidden>
+      <h1>Explorer le corpus</h1>
+      <div role="tablist" aria-label="Outils">
+        <button type="button" role="tab" id="t-carte" data-volet="carte" aria-controls="v-carte" aria-selected="true">Carte des connaissances</button>
+        <button type="button" role="tab" id="t-idee" data-volet="idee" aria-controls="v-idee" aria-selected="false">Originalité d'un sujet</button>
+        <button type="button" role="tab" id="t-frise" data-volet="frise" aria-controls="v-frise" aria-selected="false">Frise des tendances</button>
+        <button type="button" role="tab" id="t-jury" data-volet="jury" aria-controls="v-jury" aria-selected="false">Mode jury</button>
+        <button type="button" role="tab" id="t-podcast" data-volet="podcast" aria-controls="v-podcast" aria-selected="false">Podcast</button>
+      </div>
+      <div class="volet" id="v-carte" role="tabpanel" aria-labelledby="t-carte">
+        <div class="bar">
+          <div class="cherche"><label for="reseau-cherche" class="sr">Chercher un domaine, une personne ou un rapport</label><input id="reseau-cherche" type="search" placeholder="Chercher un domaine, une personne, un rapport" dir="auto" autocomplete="off"><ul id="reseau-liste"></ul></div>
+          <button type="button" id="reseau-retour" disabled>Retour</button>
+          <button type="button" id="reseau-tout">Vue d'ensemble</button>
+        </div>
+        <p class="legende"><span class="theme">Domaine</span><span class="encadrant">Encadrant</span><span class="etudiant">Étudiant</span><span class="rapport">Rapport</span></p>
+        <div class="deux"><svg id="reseau" role="group" aria-label="Réseau des domaines, encadrants, étudiants et rapports"></svg><aside id="fiche-noeud" aria-live="polite"></aside></div>
+      </div>
+      <form class="volet etroit" id="v-idee" role="tabpanel" aria-labelledby="t-idee" hidden>
+        <label for="idee">Décrivez votre sujet de PFE en une ou deux phrases.</label>
+        <textarea id="idee" rows="4" maxlength="600" required dir="auto" placeholder="Un drone qui détecte les feux de forêt par caméra thermique"></textarea>
+        <p class="note">Vous obtenez un indice de 0 à 100, les rapports les plus proches, ce que votre sujet apporte de nouveau et les pistes laissées ouvertes. L'indice compare avec ce corpus seulement.</p>
+        <button type="submit" class="primary">Mesurer l'originalité</button>
+      </form>
+      <div class="volet" id="v-frise" role="tabpanel" aria-labelledby="t-frise" hidden>
+        <p class="note">Part des rapports de chaque promotion qui abordent le thème. Un rapport peut en aborder plusieurs. Les promotions de moins de 20 rapports ne sont pas montrées.</p>
+        <div class="regie"><button type="button" id="frise-jouer" class="primary">Lancer l'animation</button><label for="frise-annee" class="sr">Promotion</label><input type="range" id="frise-annee" min="0" max="1" step="1" value="0"><strong id="frise-titre"></strong><span class="note" id="frise-note"></span></div>
+        <div class="deux"><div id="frise-barres"></div><div id="frise-detail" aria-live="polite"></div></div>
+      </div>
+      <div class="volet etroit" id="v-podcast" role="tabpanel" aria-labelledby="t-podcast" hidden>
+        <label for="podcast-cherche">Choisissez un rapport : Paul pose les questions, Julie répond, et chaque réponse renvoie à sa page. Les voix sont celles de votre ordinateur, sans connexion.</label>
+        <div class="cherche"><input id="podcast-cherche" type="search" placeholder="Quelques mots du titre" dir="auto" autocomplete="off"><ul id="podcast-liste"></ul></div>
+      </div>
+      <div class="volet etroit" id="v-jury" role="tabpanel" aria-labelledby="t-jury" hidden>
+        <label for="jury-cherche">Choisissez un rapport : le chatbot prépare cinq questions de soutenance, chacune avec la page où se trouve la réponse.</label>
+        <div class="cherche"><input id="jury-cherche" type="search" placeholder="Quelques mots du titre" dir="auto" autocomplete="off"><ul id="jury-liste"></ul></div>
+      </div>
+    </section>
+    <section id="catalogue" class="view" hidden>
+      <h1>Catalogue</h1>
+      <div class="bar">
+        <label for="find" class="sr">Chercher dans le catalogue</label>
+        <input id="find" type="search" placeholder="Titre, étudiant, encadrant, cote, mot-clé" dir="auto">
+        <label for="etat" class="sr">Statut</label>
+        <select id="etat">
+          <option value="">Tous les rapports</option>
+          <option value="completer">À compléter</option>
+          <option value="Doublon">Doublons écartés</option>
+          <option value="Variante">Autres versions écartées</option>
+          <option value="Erreur">Erreurs de lecture</option>
+          <option value="Hors périmètre">Hors périmètre</option>
+        </select>
+        <label class="file primary" id="addlabel">Ajouter des rapports<input id="add" type="file" accept=".pdf,.docx" multiple></label>
+        <button type="button" id="update" hidden>Mettre à jour depuis le dossier</button>
+      </div>
+      <div id="biblio" hidden></div>
+      <p id="addmsg" role="status"></p>
+      <div id="docs"></div>
+    </section>
+    <section id="stats" class="view" hidden>
+      <h1>Tendances du corpus</h1>
+      <p class="note">Thèmes repérés dans le titre, les mots-clés et le résumé, dans les trois langues. Un clic sur un thème montre les rapports.</p>
+      <div id="trends"></div>
+      <h2>Usage du chatbot</h2>
+      <p class="note">Seuls la langue, le type de demande et la durée sont enregistrés. Le texte des questions ne l'est jamais.</p>
+      <div id="figures"></div>
+      <div id="top"></div>
+    </section>
+  </main>
+</div>
+<dialog id="edit" aria-labelledby="edit-h">
+  <form method="dialog">
+    <h2 id="edit-h">Corriger le classement</h2>
+    <p class="note" id="edit-file" dir="auto"></p>
+    <label>Titre <textarea name="titre" rows="3" maxlength="320" required dir="auto"></textarea></label>
+    <label>Étudiant(s), séparés par une virgule <input name="auteurs" dir="auto"></label>
+    <label>Encadrant(s), séparés par une virgule <input name="encadrants" dir="auto"></label>
+    <div class="trio">
+      <label>Promotion <input name="annee" placeholder="2024-2025" pattern="(19|20)\d\d-(19|20)\d\d" title="Deux années, par exemple 2024-2025"></label>
+      <label>Type <select name="type"><option>PFE</option><option>PFA</option><option>SFE</option><option>Mémoire</option></select></label>
+      <label>Spécialité <select name="specialite"></select></label>
+    </div>
+    <p class="warn" id="edit-msg" role="alert"></p>
+    <div class="acts"><button type="submit" class="primary">Enregistrer</button><button type="button" id="edit-no">Annuler</button></div>
+  </form>
+</dialog>
+<div id="versus" role="status" hidden><span dir="auto"></span><button type="button">Annuler</button></div>
+<div id="veil" hidden></div>
+<noscript>Cette application a besoin de JavaScript.</noscript>
+<script src="schemas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Lancement en une commande : CORPUS=/chemin/des/pdf docker compose up
+# Les modèles sont téléchargés une seule fois, puis tout fonctionne hors ligne.
+services:
+  ollama:
+    image: ollama/ollama:latest
+    environment: { OLLAMA_KEEP_ALIVE: "-1", OLLAMA_FLASH_ATTENTION: "1", OLLAMA_NO_CLOUD: "1" }
+    volumes: ["ollama:/root/.ollama"]
+    # Carte NVIDIA : décommenter
+    # deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: all, capabilities: [gpu] }] } } }
+    healthcheck: { test: ["CMD", "ollama", "list"], interval: 5s, retries: 30 }
+
+  modeles:
+    image: ollama/ollama:latest
+    environment: { OLLAMA_HOST: "ollama:11434" }
+    depends_on: { ollama: { condition: service_healthy } }
+    entrypoint: ["sh", "-c", "ollama pull bge-m3 && ollama pull qwen3:4b-instruct-2507-q4_K_M"]
+    restart: "no"
+
+  reranker:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-m", "/models/bge-reranker-v2-m3-Q8_0.gguf", "--rerank", "--host", "0.0.0.0", "--port", "8012", "-c", "8192", "-b", "2048", "-ub", "2048", "-np", "8"]
+    volumes: ["./models:/models:ro"]
+    restart: on-failure:3
+
+  chatbot:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment: { OLLAMA_URL: "http://ollama:11434", RERANK_URL: "http://reranker:8012" }
+    volumes: ["${CORPUS:-./data/corpus}:/corpus:ro", "index:/srv/data"]
+    depends_on: { modeles: { condition: service_completed_successfully } }
+
+volumes: { ollama: {}, index: {} }

@@ -1,0 +1,18 @@
+# R2 : le corpus, les index et les journaux ne doivent JAMAIS entrer dans le dépôt
+*.pdf
+*.docx
+*.doc
+data/
+models/
+*.gguf
+*.sqlite*
+logs/
+eval/rapport_*.json
+eval/questions_corpus.json
+.env
+.venv/
+.cache/
+__pycache__/
+.pytest_cache/
+eval/banc_*.json
+!docs/note_technique.pdf
